@@ -7,6 +7,8 @@ public class CartItem {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+   
+
     @ManyToOne
     @JoinColumn(name = "product_id")
     private Product product;
@@ -16,6 +18,10 @@ public class CartItem {
     private User user;
 
     private int quantity;
+
+    public Long getId() {
+        return id;
+    }
 
     public Product getProduct() {
         return product;

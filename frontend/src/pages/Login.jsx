@@ -18,6 +18,8 @@ function Login() {
 
       if (res.data.success) {
         alert("Login Successful");
+        console.log(res);
+        localStorage.setItem("token",res.data.token);
         navigate("/");
       } else {
         alert(res.data.message);

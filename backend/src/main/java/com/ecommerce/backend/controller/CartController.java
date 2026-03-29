@@ -17,21 +17,19 @@ public class CartController {
     @Autowired
     private CartService service;
 
-    // ➕ Add to Cart
-    @PostMapping("/add")
-    public CartItem addToCart(@RequestParam Long productId,
-                              @RequestParam Long userId,
-                              @RequestParam(defaultValue = "1") int quantity) {
-        return service.addToCart(productId, userId);
+    
+    @PostMapping("/add/product/{productId}")
+    public CartItem addToCart(@PathVariable Long productId) {
+        return service.addToCart(productId);
     }
 
-    // 📥 Get User Cart
-    @GetMapping("/user/{userId}")
-    public List<CartItem> getCart(@PathVariable Long userId) {
-        return service.getCart(userId);
+    
+    @GetMapping("/user")
+    public List<CartItem> getCart() {
+        return service.getCart();
     }
 
-    // ➖ Remove Item
+   
     @DeleteMapping("remove/{id}")
     public void remove(@PathVariable Long id) {
         service.removeItem(id);

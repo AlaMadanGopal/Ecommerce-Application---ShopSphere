@@ -1,15 +1,41 @@
 import { useEffect, useState } from "react";
 import ProductCard from "../components/ProductCard";
 import Navbar from "../components/Navbar";
+import axios from "axios";
 
 function Products() {
   const [products, setProducts] = useState([]);
-
+  const [cartItems, setCartItems] = useState([]);
+  const token = localStorage.getItem("token"); 
+  const fetchProducts = async () => {
+      try {
+        const res = await axios.get("http://localhost:8081/products", {
+          headers: {
+            Authorization: `Bearer ${token}`, 
+          },
+        });
+        console.log(res)
+        setProducts(res.data);
+      } catch (err) {
+        console.error("Failed to fetch products", err);
+      }
+    };
+    const fetchCart = async () => {
+    try {
+      const res = await axios.get(`http://localhost:8081/cart/user`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      console.log(res.data);
+      setCartItems(res.data);
+    } catch (err) {
+      console.error("Failed to fetch cart", err);
+    }
+  };
   useEffect(() => {
-    fetch("https://dummyjson.com/products")
-      .then(res => res.json())
-      .then(data => setProducts(data.products))
-      .catch(err => console.log(err));
+    
+    
+    fetchProducts();
+    fetchCart();
   }, []);
 
   return (
@@ -21,7 +47,9 @@ function Products() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
         {products.map(product => (
-          <ProductCard key={product.id} product={product} />
+
+          <ProductCard key={product.id} product={product} cartItems={cartItems} fetchCart={fetchCart} />
+        
         ))}
       </div>
     </div>

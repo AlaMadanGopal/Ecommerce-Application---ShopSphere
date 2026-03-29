@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import com.ecommerce.backend.entity.CartItem;
@@ -25,43 +26,53 @@ public class CartService {
     @Autowired
     private UserRepository userRepo;
 
-    // ➕ Add to Cart
-    public CartItem addToCart(Long productId, Long userId) {
+    
+    public CartItem addToCart(Long productId) {
 
-        Product product = productRepo.findById(productId)
-                .orElseThrow(() -> new RuntimeException("Product not found"));
+    String userId = SecurityContextHolder
+                        .getContext()
+                        .getAuthentication()
+                        .getName();
 
-        User user = userRepo.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+    
+    User user=userRepo.findById(Long.valueOf(userId)).get();
+    Product product=productRepo.findById(productId).get();
+    Optional<CartItem> existing =
+        cartRepo.findByProductAndUser(product,user);
 
-        Optional<CartItem> existing =
-                cartRepo.findByProductAndUser(product, user);
-
-        if (existing.isPresent()) {
-            CartItem item = existing.get();
-            item.setQuantity(item.getQuantity() + 1);
-            return cartRepo.save(item);
-        } else {
-            CartItem item = new CartItem();
-            item.setProduct(product);
-            item.setUser(user);
-            item.setQuantity(1);
-            return cartRepo.save(item);
-        }
+    if (existing.isPresent()) {
+        CartItem item = existing.get();
+        item.setQuantity(item.getQuantity() + 1);
+        return cartRepo.save(item);
+    } else {
+        CartItem item = new CartItem();
+        
+        item.setUser(user);
+        item.setProduct(product);
+        item.setQuantity(1);
+        return cartRepo.save(item);
+    }
     }
 
-    // 📥 Get Cart by User
-    public List<CartItem> getCart(Long userId) {
-        User user = userRepo.findById(userId).get();
+
+
+    
+    public List<CartItem> getCart() {
+        String userId = SecurityContextHolder
+                        .getContext()
+                        .getAuthentication()
+                        .getName();
+        User user = userRepo.findById(Long.valueOf(userId)).get();
+        
         return cartRepo.findByUser(user);
     }
 
-    // ➖ Remove Item
+    
     public void removeItem(Long cartItemId) {
         cartRepo.deleteById(cartItemId);
     }
 
-    // 🔄 Update Quantity
+
     public CartItem updateQuantity(Long cartItemId, int qty) {
         CartItem item = cartRepo.findById(cartItemId).get();
         item.setQuantity(qty);
